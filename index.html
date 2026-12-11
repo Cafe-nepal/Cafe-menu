@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Digital Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14342b;--accent:#f2a900;--bg:#f3f6f4;--card:#fff;--muted:#5d6f69;--line:#dbe4e0;--danger:#b3261e}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;padding-bottom:96px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.1}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+header{background:var(--ink);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 22px) 20px 26px}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--ink);display:grid;place-items:center;font:800 24px Fraunces,serif;overflow:hidden;flex:none}
+.logo img{width:100%;height:100%;object-fit:cover}
+header h1{font-size:30px;font-weight:800}
+.tag{opacity:.8;font-size:14px;margin-top:2px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;font-size:13px;opacity:.9}
+.tablepill{background:var(--accent);color:var(--ink);font-weight:700;border-radius:999px;padding:7px 14px;white-space:nowrap}
+
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+.search{width:100%;padding:13px 16px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:500;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+main{padding:8px 16px}
+.cat h2{font-size:22px;margin:22px 0 10px}
+.grid{display:grid;gap:12px}
+.item{display:flex;gap:12px;background:var(--card);border-radius:16px;padding:10px;border:1px solid var(--line)}
+.thumb{position:relative;width:92px;height:92px;border-radius:12px;background:linear-gradient(135deg,#e6efe9,#fbe9b8);display:grid;place-items:center;font-size:38px;flex:none;overflow:hidden}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.info{flex:1;min-width:0;display:flex;flex-direction:column}
+.info h3{font-size:17px;font-weight:600}
+.desc{color:var(--muted);font-size:13px;margin:3px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.price{font-weight:700}
+.add{background:var(--ink);color:#fff;border-radius:999px;padding:8px 18px;font-weight:700;font-size:14px}
+.add:active{transform:scale(.95)}
+.sold{color:var(--danger);font-weight:700;font-size:13px}
+.item.off{opacity:.6}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-size:20px;font-weight:700;line-height:1}
+.qty button:active{transform:scale(.9)}
+.qty span{min-width:26px;text-align:center;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:48px 16px}
+
+.bar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:8;background:var(--accent);color:var(--ink);border-radius:18px;padding:15px 20px;display:flex;justify-content:space-between;font-weight:700;font-size:16px;box-shadow:0 8px 24px rgba(20,52,43,.3);width:calc(100% - 24px)}
+.bar[hidden]{display:none}
+
+.sheet-bg{position:fixed;inset:0;background:rgba(10,25,20,.55);z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet-bg.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;background:#fff;border-radius:24px 24px 0 0;z-index:21;padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateY(105%);transition:transform .3s ease;visibility:hidden}
+.sheet.open{transform:none;visibility:visible}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sheet-head h2{font-size:24px}
+.close{font-size:26px;width:40px;height:40px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.line b{display:block;font-weight:600}
+.line small{color:var(--muted)}
+.rm{color:var(--danger);font-size:12px;font-weight:700;margin-top:2px}
+label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
+.field{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:16px}
+textarea.field{min-height:78px;resize:vertical}
+.total{display:flex;justify-content:space-between;font-size:20px;font-weight:700;margin:18px 0 4px}
+.order{width:100%;background:#1f9d55;color:#fff;border-radius:16px;padding:16px;font-weight:700;font-size:17px;margin-top:12px}
+.order:disabled{background:#9aa9a3}
+.note{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+.err{color:var(--danger);font-size:13px;margin-top:8px;min-height:18px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 16px}
+@media(min-width:700px){main,.tools,header{max-width:720px;margin-inline:auto}.sheet{max-width:560px;left:50%;margin-left:-280px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo" id="logo"></div>
+    <div><h1 id="name"></h1><p class="tag" id="tagline"></p></div>
+  </div>
+  <div class="meta"><span id="address"></span><button class="tablepill" id="tablePill"></button></div>
+</header>
+
+<div class="tools">
+  <input class="search" id="search" type="search" placeholder="Search the menu" aria-label="Search the menu">
+  <div class="chips" id="chips"></div>
+</div>
+
+<main id="menu"></main>
+<footer id="foot"></footer>
+
+<button class="bar" id="bar" hidden><span id="barCount"></span><span id="barTotal"></span></button>
+
+<div class="sheet-bg" id="bg"></div>
+<section class="sheet" id="sheet" aria-label="Your order">
+  <div class="sheet-head"><h2>Your order</h2><button class="close" id="close" aria-label="Close">&times;</button></div>
+  <div id="lines"></div>
+  <label for="table">Table number</label>
+  <input class="field" id="table" inputmode="numeric" maxlength="4" placeholder="e.g. 5">
+  <label for="notes">Special instructions (optional)</label>
+  <textarea class="field" id="notes" maxlength="300" placeholder="e.g. less sugar, no onion"></textarea>
+  <div class="total"><span>Total</span><span id="total"></span></div>
+  <p class="err" id="err" role="alert"></p>
+  <button class="order" id="order">Order on WhatsApp</button>
+  <p class="note">WhatsApp will open with your order ready. Tap Send there to place it.</p>
+</section>
+
+<script>
+/* ============================================================
+   CAFE SETTINGS: change only this block for each new cafe.
+   ============================================================ */
+const CAFE = {
+  name: "Himal Brew Cafe",
+  tagline: "Fresh coffee, warm momos, good company",
+  address: "Lakeside, Pokhara",
+  whatsapp: "9779800000000",   // 977 + 10-digit mobile number, digits only
+  logo: "",                     // e.g. "images/logo.jpg" (leave empty to use the first letter)
+  colors: { ink: "#14342b", accent: "#f2a900", bg: "#f3f6f4" },
+  categories: ["Coffee", "Tea", "Snacks", "Meals", "Desserts", "Drinks"],
+  /* id must be unique. img is optional (e.g. "images/latte.jpg"). available:false shows "Sold out". */
+  items: [
+    { id: 1,  cat: "Coffee",   name: "Espresso",          desc: "Strong, rich single shot.", price: 120, emoji: "☕", img: "", available: true },
+    { id: 2,  cat: "Coffee",   name: "Cappuccino",        desc: "Espresso with silky steamed milk and foam.", price: 220, emoji: "☕", img: "", available: true },
+    { id: 3,  cat: "Coffee",   name: "Iced Latte",        desc: "Cold milk over espresso and ice.", price: 260, emoji: "🧊", img: "", available: true },
+    { id: 4,  cat: "Tea",      name: "Masala Tea",        desc: "Milk tea with ginger, cardamom and spice.", price: 90, emoji: "🍵", img: "", available: true },
+    { id: 5,  cat: "Tea",      name: "Lemon Honey Tea",   desc: "Hot black tea, lemon and local honey.", price: 130, emoji: "🍋", img: "", available: true },
+    { id: 6,  cat: "Snacks",   name: "Chicken Momo",      desc: "Ten steamed dumplings with spicy tomato achar.", price: 250, emoji: "🥟", img: "", available: true },
+    { id: 7,  cat: "Snacks",   name: "French Fries",      desc: "Crispy, lightly salted.", price: 180, emoji: "🍟", img: "", available: true },
+    { id: 8,  cat: "Meals",    name: "Veg Fried Rice",    desc: "Wok-tossed rice with fresh vegetables.", price: 280, emoji: "🍚", img: "", available: true },
+    { id: 9,  cat: "Meals",    name: "Club Sandwich",     desc: "Toasted, layered, served with fries.", price: 350, emoji: "🥪", img: "", available: false },
+    { id: 10, cat: "Desserts", name: "Chocolate Brownie", desc: "Warm, fudgy, with a scoop of ice cream.", price: 240, emoji: "🍫", img: "", available: true },
+    { id: 11, cat: "Drinks",   name: "Fresh Lime Soda",   desc: "Sweet, salted or mixed.", price: 120, emoji: "🥤", img: "", available: true },
+    { id: 12, cat: "Drinks",   name: "Mango Lassi",       desc: "Thick yogurt drink with ripe mango.", price: 180, emoji: "🥭", img: "", available: true }
+  ]
+};
+/* ===================== END OF SETTINGS ===================== */
+
+const $ = s => document.querySelector(s);
+const money = n => "Rs " + Number(n).toLocaleString("en-IN");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY = "cafe-cart-" + CAFE.name;
+const byId = {}; CAFE.items.forEach(i => byId[i.id] = i);
+
+let cart = {}, activeCat = "All", query = "", table = "";
+
+/* Safe storage: some phones block it in private mode */
+function load(){ try { const d = JSON.parse(localStorage.getItem(KEY) || "{}"); for (const id in d) if (byId[id] && byId[id].available && d[id] > 0) cart[id] = Math.min(d[id], 50); } catch(e){} }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch(e){} }
+
+/* WhatsApp number: accepts 98XXXXXXXX, 0 98XX..., +977..., 977... Returns null if invalid */
+function waNumber(raw){
+  let d = String(raw || "").replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (/^9\d{9}$/.test(d)) d = "977" + d;
+  return /^9779\d{9}$/.test(d) ? d : null;
+}
+
+function cleanTable(v){ return String(v || "").replace(/[^\w-]/g, "").slice(0, 4); }
+
+function applyTheme(){
+  const r = document.documentElement.style;
+  r.setProperty("--ink", CAFE.colors.ink); r.setProperty("--accent", CAFE.colors.accent); r.setProperty("--bg", CAFE.colors.bg);
+  document.title = CAFE.name + " | Menu";
+  $("#name").textContent = CAFE.name;
+  $("#tagline").textContent = CAFE.tagline;
+  $("#address").textContent = CAFE.address;
+  $("#foot").textContent = CAFE.name + " · Prices in NPR";
+  const logo = $("#logo");
+  logo.textContent = (CAFE.name[0] || "C").toUpperCase();
+  if (CAFE.logo){ const im = new Image(); im.alt = ""; im.onload = () => { logo.textContent = ""; logo.appendChild(im); }; im.src = CAFE.logo; }
+}
+
+function renderChips(){
+  const cats = ["All"].concat(CAFE.categories);
+  $("#chips").innerHTML = cats.map(c => `<button class="chip" data-cat="${esc(c)}" aria-pressed="${c === activeCat}">${esc(c)}</button>`).join("");
+}
+
+function itemHTML(i){
+  const q = cart[i.id] || 0;
+  let ctl;
+  if (!i.available) ctl = `<span class="sold">Sold out</span>`;
+  else if (q) ctl = `<div class="qty"><button data-act="dec" data-id="${i.id}" aria-label="Remove one">&minus;</button><span>${q}</span><button data-act="inc" data-id="${i.id}" aria-label="Add one">+</button></div>`;
+  else ctl = `<button class="add" data-act="inc" data-id="${i.id}">Add</button>`;
+  const img = i.img ? `<img src="${esc(i.img)}" alt="${esc(i.name)}" loading="lazy" onerror="this.remove()">` : "";
+  return `<article class="item ${i.available ? "" : "off"}"><div class="thumb">${esc(i.emoji || "🍽️")}${img}</div>
+    <div class="info"><h3>${esc(i.name)}</h3><p class="desc">${esc(i.desc || "")}</p>
+    <div class="row"><span class="price">${money(i.price)}</span>${ctl}</div></div></article>`;
+}
+
+function renderMenu(){
+  const q = query.trim().toLowerCase();
+  const list = CAFE.items.filter(i => (activeCat === "All" || i.cat === activeCat) && (!q || (i.name + " " + (i.desc || "")).toLowerCase().includes(q)));
+  if (!list.length){ $("#menu").innerHTML = `<p class="empty">Nothing found${q ? ` for “${esc(query.trim())}”` : ""}. Try another word or category.</p>`; return; }
+  const cats = CAFE.categories.filter(c => list.some(i => i.cat === c));
+  list.forEach(i => { if (!cats.includes(i.cat)) cats.push(i.cat); });
+  $("#menu").innerHTML = cats.map(c => `<section class="cat"><h2>${esc(c)}</h2><div class="grid">${list.filter(i => i.cat === c).map(itemHTML).join("")}</div></section>`).join("");
+}
+
+function totals(){
+  let n = 0, t = 0;
+  for (const id in cart){ n += cart[id]; t += cart[id] * byId[id].price; }
+  return { n, t };
+}
+
+function renderCart(){
+  const { n, t } = totals();
+  $("#bar").hidden = n === 0;
+  $("#barCount").textContent = n + (n === 1 ? " item" : " items") + " · View order";
+  $("#barTotal").textContent = money(t);
+  $("#total").textContent = money(t);
+  $("#tablePill").textContent = table ? "Table " + table : "Set table";
+  $("#table").value = table;
+  const ids = Object.keys(cart);
+  $("#lines").innerHTML = ids.length ? ids.map(id => { const i = byId[id], q = cart[id]; return `<div class="line"><div><b>${esc(i.name)}</b><small>${money(i.price)} each</small><br><button class="rm" data-act="del" data-id="${id}">Remove</button></div>
+    <div class="qty"><button data-act="dec" data-id="${id}" aria-label="Remove one">&minus;</button><span>${q}</span><button data-act="inc" data-id="${id}" aria-label="Add one">+</button></div></div>`; }).join("")
+    : `<p class="empty">Your order is empty. Add something tasty from the menu.</p>`;
+  $("#order").disabled = !ids.length;
+}
+
+function refresh(){ renderMenu(); renderCart(); save(); }
+
+function openSheet(o){ $("#sheet").classList.toggle("open", o); $("#bg").classList.toggle("open", o); document.body.style.overflow = o ? "hidden" : ""; if (o) $("#err").textContent = ""; }
+
+function buildMessage(){
+  const lines = [];
+  lines.push("*New order – " + CAFE.name + "*");
+  lines.push("Table: " + table);
+  lines.push("");
+  let n = 1;
+  for (const id in cart){ const i = byId[id], q = cart[id]; lines.push(n++ + ". " + i.name + " × " + q + " – " + money(i.price * q) + " (" + money(i.price) + " each)"); }
+  lines.push("");
+  lines.push("*Total: " + money(totals().t) + "*");
+  const note = $("#notes").value.trim();
+  if (note) lines.push("", "Note: " + note);
+  return lines.join("\n");
+}
+
+function sendOrder(){
+  const err = $("#err"); err.textContent = "";
+  if (!Object.keys(cart).length){ err.textContent = "Add at least one item first."; return; }
+  table = cleanTable($("#table").value);
+  if (!table){ err.textContent = "Please enter your table number."; $("#table").focus(); return; }
+  const num = waNumber(CAFE.whatsapp);
+  if (!num){ err.textContent = "This cafe's WhatsApp number is not set up correctly. Please tell the staff."; return; }
+  renderCart();
+  window.location.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(buildMessage());
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const id = b.dataset.id;
+  if (b.dataset.act === "inc" && byId[id] && byId[id].available){ cart[id] = Math.min((cart[id] || 0) + 1, 50); refresh(); }
+  else if (b.dataset.act === "dec"){ if (cart[id] > 1) cart[id]--; else delete cart[id]; refresh(); }
+  else if (b.dataset.act === "del"){ delete cart[id]; refresh(); }
+  else if (b.dataset.cat){ activeCat = b.dataset.cat; renderChips(); renderMenu(); }
+});
+$("#search").addEventListener("input", e => { query = e.target.value; renderMenu(); });
+$("#bar").addEventListener("click", () => openSheet(true));
+$("#tablePill").addEventListener("click", () => { openSheet(true); setTimeout(() => $("#table").focus(), 320); });
+$("#close").addEventListener("click", () => openSheet(false));
+$("#bg").addEventListener("click", () => openSheet(false));
+$("#table").addEventListener("input", e => { table = cleanTable(e.target.value); $("#tablePill").textContent = table ? "Table " + table : "Set table"; });
+$("#order").addEventListener("click", sendOrder);
+
+/* Start */
+applyTheme();
+table = cleanTable(new URLSearchParams(location.search).get("table"));
+load(); renderChips(); refresh();
+</script>
+</body>
+</html>
